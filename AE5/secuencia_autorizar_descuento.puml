@@ -1,0 +1,63 @@
+@startuml
+
+title SEQ02: Autorizar descuento
+
+skinparam backgroundColor White
+skinparam shadowing false
+skinparam dpi 150
+hide footbox
+autonumber
+
+actor Vendedor as U
+actor Gerente as G
+boundary InterfazVenta as I
+control ControladorVenta as C
+entity Venta as V
+entity PoliticaDescuento as PD
+entity AutorizacionDescuento as A
+entity Usuario as US
+
+U -> I : solicitarDescuento(porcentaje)
+I -> C : solicitarDescuento(porcentaje)
+
+C -> PD : requiereAutorizacion(porcentaje)
+PD --> C : true
+
+create A
+C -> A : crear solicitud(porcentaje)
+C -> V : asociarAutorizacion(autorizacion)
+
+C --> I : solicitud pendiente
+I --> G : mostrarSolicitud()
+
+G -> I : resolverSolicitud(decision)
+I -> C : resolverSolicitud(decision)
+
+C -> US : tienePermiso()
+US --> C : resultado
+
+alt Gerente autorizado
+
+    alt Descuento aprobado
+
+        C -> A : aprobar(gerente)
+        C -> V : calcularTotal()
+        C --> I : descuento autorizado
+        I --> U : mostrarAprobacion()
+
+    else Descuento rechazado
+
+        C -> A : rechazar(gerente)
+        C --> I : descuento rechazado
+        I --> U : mostrarRechazo()
+
+    end
+
+else Usuario sin permiso
+
+    C --> I : acceso denegado
+    I --> G : mostrarAccesoDenegado()
+
+end
+
+@enduml

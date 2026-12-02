@@ -1,0 +1,98 @@
+@startuml
+
+title Sistema de Facturación
+
+skinparam backgroundColor White
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+skinparam classBackgroundColor White
+skinparam classBorderColor Black
+skinparam ArrowColor Black
+skinparam dpi 150
+
+hide circle
+hide empty members
+
+class Cliente {
+    - idCliente : Integer
+    - identificacion : String
+    - nombre : String
+    - direccion : String
+    - correo : String
+    + actualizarDatos() : void
+}
+
+class Producto {
+    - idProducto : Integer
+    - codigo : String
+    - descripcion : String
+    - precio : Decimal
+    + consultarPrecio() : Decimal
+}
+
+class Venta {
+    - idVenta : Integer
+    - fecha : DateTime
+    - subtotal : Decimal
+    - descuento : Decimal
+    - impuesto : Decimal
+    - total : Decimal
+    - estado : String
+    + agregarProducto(producto : Producto, cantidad : Integer, precio : Decimal) : void
+    + calcularTotal() : Decimal
+    + asociarAutorizacion(autorizacion : AutorizacionDescuento) : void
+    + registrar() : void
+}
+
+class DetalleVenta {
+    - idDetalle : Integer
+    - cantidad : Integer
+    - precioUnitario : Decimal
+    - subtotal : Decimal
+    - descuento : Decimal
+    - impuesto : Decimal
+    + calcularSubtotal() : Decimal
+    + calcularDescuento() : Decimal
+    + calcularImpuesto() : Decimal
+}
+
+class Usuario {
+    - idUsuario : Integer
+    - nombre : String
+    - rol : String
+    + tienePermiso() : Boolean
+}
+
+class PoliticaDescuento {
+    - idPolitica : Integer
+    - porcentajeMaximo : Decimal
+    + requiereAutorizacion(porcentaje : Decimal) : Boolean
+}
+
+class AutorizacionDescuento {
+    - idAutorizacion : Integer
+    - fechaSolicitud : DateTime
+    - fechaRespuesta : DateTime
+    - porcentajeSolicitado : Decimal
+    - estado : String
+    + aprobar(gerente : Usuario) : void
+    + rechazar(gerente : Usuario) : void
+}
+
+class Factura {
+    - idFactura : Integer
+    - numeroFactura : String
+    - fechaEmision : DateTime
+    + emitir() : void
+}
+
+Cliente "1" -- "0..*" Venta : realiza
+Usuario "1" -- "0..*" Venta : registra
+Venta "1" *-- "1..*" DetalleVenta : contiene
+Producto "1" -- "0..*" DetalleVenta : corresponde
+Venta "1" -- "0..1" AutorizacionDescuento : requiere
+Usuario "0..1" -- "0..*" AutorizacionDescuento : resuelve
+Venta ..> PoliticaDescuento : consulta
+Venta "1" -- "0..1" Factura : genera
+
+@enduml

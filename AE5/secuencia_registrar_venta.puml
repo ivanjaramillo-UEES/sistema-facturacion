@@ -1,0 +1,80 @@
+@startuml
+
+title SEQ01: Registrar venta
+
+skinparam backgroundColor White
+skinparam shadowing false
+skinparam dpi 150
+hide footbox
+autonumber
+
+actor Vendedor as U
+boundary InterfazVenta as I
+control ControladorVenta as C
+entity Cliente as CL
+entity Producto as P
+entity Venta as V
+entity DetalleVenta as D
+entity PoliticaDescuento as PD
+entity Factura as F
+
+U -> I : buscarCliente(criterio)
+I -> C : buscarCliente(criterio)
+C --> I : cliente encontrado
+I --> U : mostrarCliente()
+
+U -> I : iniciarVenta(cliente)
+I -> C : iniciarVenta(cliente)
+
+create V
+C -> V : crear venta(cliente, vendedor)
+
+loop Por cada producto seleccionado
+
+    U -> I : seleccionarProducto(codigo, cantidad)
+    I -> C : agregarProducto(codigo, cantidad)
+    C -> P : consultarPrecio()
+    P --> C : precio vigente
+    C -> V : agregarProducto(producto, cantidad, precio)
+
+    create D
+    V -> D : crear detalle
+    V -> D : calcularSubtotal()
+
+end
+
+U -> I : confirmarVenta()
+I -> C : confirmarVenta()
+
+C -> V : calcularTotal()
+
+loop Por cada detalle de venta
+    V -> D : calcularDescuento()
+    V -> D : calcularImpuesto()
+end
+
+V -> PD : requiereAutorizacion(porcentaje)
+PD --> V : resultado
+
+alt Requiere autorización y no está aprobada
+
+    V --> C : autorización requerida
+    C --> I : venta pendiente de autorización
+    I --> U : informar autorización requerida
+
+else Descuento permitido o autorizado
+
+    V --> C : total de venta
+    C -> V : registrar()
+
+    create F
+    C -> F : crear factura(venta)
+    C -> F : emitir()
+
+    F --> C : factura emitida
+    C --> I : factura generada
+    I --> U : mostrarFactura()
+
+end
+
+@enduml
